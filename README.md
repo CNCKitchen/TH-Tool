@@ -46,9 +46,15 @@ start mode, temperature unit, session start time, and a live reading.
 Dumps all stored records. Output is CSV if `PATH` ends in `.csv`, else XLSX.
 Columns: `timestamp, elapsed_minutes, elapsed_hours, elapsed_days, temperature_c, humidity_rh`.
 
-> **One-shot per power cycle.** The logger only streams its records out once
-> after each plug-in. If you've already fetched on this session, unplug and
-> replug before fetching again.
+`fetch` only reads: it doesn't stop the recording or erase anything, and can
+be repeated as often as you like. A full logger (20010 records) takes about
+ten seconds.
+
+Records are read page by page (15 per page) with the same command the vendor
+software uses, minus its "stop recording" step. The logger also has a
+streaming dump command, which earlier versions of this tool used, but its
+firmware counts the bytes to send in 16 bits: above 16383 records it silently
+returns only the first `count × 4 mod 65536` bytes.
 
 ### `set [options]`
 | flag | meaning |
